@@ -1,0 +1,66 @@
+{
+  "Dragon Skin 30": {
+    "Ax-Pre-Strain": 0.15,
+    "K": 100000000.0,
+    "v": 0.49,
+    "mooney-rivlin": {
+      "C_10": 120000.0,
+      "C_01": 47000.0
+    },
+    "neo-hookean": {
+      "neo_shear_modulus": 335000.0
+    },
+    "ogden": {
+      "mu1": 335000.0,
+      "alpha1": 2.0
+    }
+  },
+  "EcoFlex 0050": {
+    "Ax-Pre-Strain": 0.15,
+    "K": 50000000.0,
+    "v": 0.49,
+    "mooney-rivlin": {
+      "C_10": 50000.0,
+      "C_01": 12500.0
+    },
+    "neo-hookean": {
+      "neo_shear_modulus": 125000.0
+    },
+    "ogden": {
+      "mu1": 125000.0,
+      "alpha1": 2.0
+    }
+  },
+  "Sylgard 184": {
+    "Ax-Pre-Strain": 0.15,
+    "K": 200000000.0,
+    "v": 0.48,
+    "mooney-rivlin": {
+      "C_10": 120000.0,
+      "C_01": 47500.0
+    },
+    "neo-hookean": {
+      "neo_shear_modulus": 500000.0
+    },
+    "ogden": {
+      "mu1": 500000.0,
+      "alpha1": 2.0
+    }
+  },
+  "NewMat": {
+    "Ax-Pre-Strain": 0.16,
+    "K": 100000000,
+    "v": 0.45,
+    "mooney-rivlin": {
+      "C_10": 120000,
+      "C_01": 46000
+    },
+    "neo-hookean": {
+      "neo_shear_modulus": 335000
+    },
+    "ogden": {
+      "mu1": 335000,
+      "alpha1": 2
+    }
+  }
+}

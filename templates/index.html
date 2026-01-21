@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bellows Kinematics Simulator</title>
+
+    <!-- My CSS -->
+    <link href="../static/css/style_engr.css" rel="stylesheet" type="text/css">
+
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Add Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Bellows Kinematics Simulator</h1>
+            <p class="subtitle">Forward & inverse kinematics for pneumatic soft actuators</p>
+        </header>
+
+        <div class="layout">
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <div class="section">
+                    <div class="section-title">Material Configuration</div>
+                    <div class="input-group">
+                        <label>Material Type</label>
+                            <select id="materialType" onchange="toggleCustomMaterial()">
+                                <option value="EcoFlex 0050">EcoFlex 0050</option>
+                                <option value="Dragon Skin 10">Dragon Skin 10</option>
+                                <option value="Sylgard 184">Sylgard 184</option>
+                                <option value="Custom">Custom Material</option>
+                            </select>
+                    </div>
+
+                    <div class="section" id="customMaterialSection" style="display: none;">
+                        <div class="section-title">Custom Material Properties</div>
+
+                        <div class="input-group">
+                            <label>Material Name</label>
+                            <input type="text" id="customMaterialName" placeholder="e.g., My Custom Silicone">
+                        </div>
+
+                        <div class="input-group">
+                            <label>Axial Pre-Strain</label>
+                            <input type="number" id="customAxPreStrain" value="0.15" step="0.01" min="0">
+                        </div>
+
+                        <div class="input-group">
+                            <label>Bulk Modulus K <span class="unit">(Pa)</span></label>
+                            <input type="number" id="customK" value="100000000" step="1000000">
+                        </div>
+
+                        <div class="input-group">
+                            <label>Poisson's Ratio ν</label>
+                            <input type="number" id="customV" value="0.49" step="0.01" min="0" max="0.5">
+                        </div>
+
+                        <div class="subsection-title">Neo-Hookean Parameters</div>
+                        <div class="input-group">
+                            <label>Shear Modulus μ <span class="unit">(Pa)</span></label>
+                            <input type="number" id="customNeoShear" value="335000" step="1000">
+                        </div>
+
+                        <div class="subsection-title">Mooney-Rivlin Parameters</div>
+                        <div class="input-group">
+                            <label>C₁₀ <span class="unit">(Pa)</span></label>
+                            <input type="number" id="customC10" value="120000" step="1000">
+                        </div>
+                        <div class="input-group">
+                            <label>C₀₁ <span class="unit">(Pa)</span></label>
+                            <input type="number" id="customC01" value="47000" step="1000">
+                        </div>
+
+                        <div class="subsection-title">Ogden Parameters</div>
+                        <div class="input-group">
+                            <label>μ₁ <span class="unit">(Pa)</span></label>
+                            <input type="number" id="customMu1" value="335000" step="1000">
+                        </div>
+                        <div class="input-group">
+                            <label>α₁</label>
+                            <input type="number" id="customAlpha1" value="2.0" step="0.1">
+                        </div>
+                        <button class="btn-secondary" onclick="saveCustomMaterial()" style="margin-top: 1rem;">
+                            💾 Save Material to Library
+                        </button>
+                    </div>
+                    <div class="input-group">
+                        <label>Constitutive Model</label>
+                        <select id="modelType">
+                            <option value="neo-hookean">Neo-Hookean</option>
+                            <option value="mooney-rivlin">Mooney-Rivlin</option>
+                            <option value="ogden">Ogden (1 Term)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Unit System</div>
+                    <div class="input-group">
+                        <label>Length Units</label>
+                        <select name="lengthUnits" id="lengthUnits" onchange="updateUnits()">
+                            <option value="tera">Terameters (Tm)</option>
+                            <option value="giga">Gigameters (Gm)</option>
+                            <option value="mega">Megameters (Mm)</option>
+                            <option value="kilo">Kilometers (km)</option>
+                            <option value="hecto">Hectometers (hm)</option>
+                            <option value="deca">Decameters (dam)</option>
+                            <option value="base">Meters (m)</option>
+                            <option value="deci">Decimeters (dm)</option>
+                            <option value="centi">Centimeters (cm)</option>
+                            <option value="milli" selected>Millimeters (mm)</option>
+                            <option value="micro">Micrometers (μm)</option>
+                            <option value="nano">Nanometers (nm)</option>
+                            <option value="pico">Picometers (pm)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Pressure Units</label>
+                        <select name="pressureUnits" id="pressureUnits" onchange="updateUnits()">
+                            <option value="tera">Terapascals (TPa)</option>
+                            <option value="giga">Gigapascals (GPa)</option>
+                            <option value="mega">Megapascals (MPa)</option>
+                            <option value="kilo" selected>Kilopascals (kPa)</option>
+                            <option value="hecto">Hectopascals (hPa)</option>
+                            <option value="deca">Decapascals (daPa)</option>
+                            <option value="base">Pascals (Pa)</option>
+                            <option value="deci">Decipascals (dPa)</option>
+                            <option value="centi">Centipascals (cPa)</option>
+                            <option value="milli">Millipascals (mPa)</option>
+                            <option value="micro">Micropascals (μPa)</option>
+                            <option value="nano">Nanopascals (nPa)</option>
+                            <option value="pico">Picopascals (pPa)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Constraints</div>
+                    <div class="input-group">
+                        <label>Min Bending Angle - Adjacent Segments (Absolute Value)<span class="unit">(°)</span></label>
+                        <input type="number" name="minAdjAngle" id="minAdjAngle" value="0" step="0.1" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Max Bending Angle - Total Bellows (Absolute Value)<span class="unit">(°)</span></label>
+                        <input type="number" name="maxAngle" id="maxAngle" value="270" step="0.1" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Max Chamber Pressure<span class="unit" id="maxPressure">(kPa)</span></label>
+                        <input type="number" name="max_p" id="max_p" value="100" step="1">
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Kinematics Mode</div>
+                    <div class="input-group">
+                        <label>Analysis Type</label>
+                        <select name="kinematicsMode" id="kinematicsMode" onchange="toggleKinematicsMode()">
+                            <option value="forward">Forward Kinematics</option>
+                            <option value="inverse">Inverse Kinematics</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section" id="forwardKinematicsSection">
+                    <div class="section-title">Actuation Pressure</div>
+                    <div class="input-group">
+                        <label>Channel A Pressure <span class="unit" id="chanAPressureUnit">(kPa)</span></label>
+                        <input type="number" name="chanA_p" id="chanA_p" value="60" step="1">
+                    </div>
+                    <div class="input-group">
+                        <label>Channel B Pressure <span class="unit" id="chanBPressureUnit">(kPa)</span></label>
+                        <input type="number" name="chanB_p" id="chanB_p" value="20" step="1">
+                    </div>
+                </div>
+
+                <div class="section" id="inverseKinematicsSection" style="display: none;">
+                    <div class="section-title">Target Position</div>
+                    <div class="input-group">
+                        <label>Target X Position <span class="unit" id="targetXUnit">(mm)</span></label>
+                        <input type="number" name="target_x" id="target_x" value="0.0" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label>Target Z Position <span class="unit" id="targetZUnit">(mm)</span></label>
+                        <input type="number" name="target_z" id="target_z" value="0.0" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label>Position Priority</label>
+                        <select name="ikPriority" id="ikPriority" onchange="toggleKinematicsMode()">
+                            <option value="x_cor">X Position</option>
+                            <option value="z_cor">Z Position</option>
+                            <option value="combo">Combination (uses Euclidean distance)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Channel Geometry</div>
+                    <div class="input-group">
+                        <label>Channel Radius <span class="unit" id="channelRadUnit">(mm)</span></label>
+                        <input type="number" name="channelRad" id="channelRad" value="5.0" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label>Septum Thickness <span class="unit" id="septumThicknessUnit">(mm)</span></label>
+                        <input type="number" name="septumThickness" id="septumThickness" value="0.8" step="0.1">
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Bellows Segments</div>
+                    <div class="segment-table-wrapper">
+                        <table class="segment-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 30px;">#</th>
+                                    <th>L <span id="segmentLengthUnit">(mm)</span></th>
+                                    <th>R<sub>o</sub> <span id="segmentRadiusUnit">(mm)</span></th>
+                                    <th>t <span id="segmentThicknessUnit">(mm)</span></th>
+                                    <th style="width: 120px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="segmentTableBody">
+                                <!-- Segments will be added here dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="btn-secondary" onclick="addSegment()">+ Add Row</button>
+                </div>
+
+                <button onclick="runSimulation()">Run Simulation</button>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="results-panel">
+                <div id="statusContainer"></div>
+
+                <button id="generateReportBtn" onclick="generateReport()" style="display: none; margin-bottom: 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 12px 24px; font-size: 16px; font-weight: 600;">
+                    Download Report
+                </button>
+
+                <div class="card">
+                    <div class="card-title">Material Properties</div>
+                    <div id="materialProps">
+                        <p class="placeholder">Run simulation to see material properties...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Design Evaluation</div>
+                    <div id="designValidation">
+                        <p class="placeholder">Run simulation to see design validation...</p>
+                    </div>
+                </div>
+
+                 <div class="card">
+                    <div class="card-title">End Effector Position & Transformation</div>
+                    <div class="split-container">
+                        <div class="split-left" id="endEffector">
+                            <p class="placeholder">End effector coordinates will appear here...</p>
+                        </div>
+                        <div class="split-right" id="transformMatrix">
+                            <p class="placeholder">Transformation matrix will appear here...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Bellows Visualization</div>
+                    <div class="visualization" id="visualization">
+                        <p class="placeholder">Bellows configuration...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Workspace Analysis</div>
+                    <div class="visualization" id="workspacePlot">
+                        <p class="placeholder">Workspace visualization will appear here...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Tip Position vs Pressure</div>
+                    <div class="visualization" id="tipVsPressurePlot">
+                        <p class="placeholder">Pressure sweep analysis will appear here...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Segment Data</div>
+                    <div id="segmentTable">
+                        <p class="placeholder">Run simulation to see segment calculations...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="static/js/page_logic.js"></script>
+
+</body>
+</html>
